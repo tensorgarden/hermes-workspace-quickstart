@@ -49,6 +49,16 @@ export interface NetworkEgressPolicy {
   evidence: string;
 }
 
+export type WorkspacePolicyStatus = "in-sync" | "review-required";
+
+export interface WorkspacePolicyReview {
+  status: WorkspacePolicyStatus;
+  baselineVersion: string;
+  lastReviewedAt: string;
+  reviewOwner: string;
+  driftReason?: string;
+}
+
 export interface WorkspaceConfig {
   name: string;
   description: string;
@@ -60,6 +70,7 @@ export interface WorkspaceConfig {
   plugins: string[];
   toolAllowlist?: string[];
   networkEgressPolicy: NetworkEgressPolicy;
+  policyReview: WorkspacePolicyReview;
   safetyControls: WorkspaceSafetyControl[];
 }
 

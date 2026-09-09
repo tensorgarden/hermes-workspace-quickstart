@@ -1,4 +1,10 @@
-import { demoProviders, demoSKills, demoWorkspaces, demoProfiles } from "@/lib/demo-data";
+import {
+  demoProviders,
+  demoSKills,
+  demoWorkspaces,
+  demoProfiles,
+  isWorkspacePolicyReady,
+} from "@/lib/demo-data";
 
 function Card({
   id,
@@ -305,6 +311,38 @@ providers:
                     ))}
                   </div>
                 )}
+                <div
+                  className={
+                    isWorkspacePolicyReady(ws)
+                      ? "mt-4 rounded-lg border border-emerald-100 bg-emerald-50/70 p-3"
+                      : "mt-4 rounded-lg border border-amber-100 bg-amber-50/70 p-3"
+                  }
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                        Permission baseline
+                      </div>
+                      <div className="mt-1 text-xs text-slate-600">
+                        {ws.policyReview.baselineVersion} / last reviewed {ws.policyReview.lastReviewedAt}
+                      </div>
+                    </div>
+                    <span
+                      className={
+                        isWorkspacePolicyReady(ws)
+                          ? "rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-700"
+                          : "rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-800"
+                      }
+                    >
+                      {isWorkspacePolicyReady(ws) ? "In sync" : "Review required"}
+                    </span>
+                  </div>
+                  {ws.policyReview.driftReason && (
+                    <p className="mt-2 text-xs text-amber-800">
+                      Drift noted: {ws.policyReview.driftReason}
+                    </p>
+                  )}
+                </div>
                 <div className="mt-4 rounded-lg border border-emerald-100 bg-white/70 p-3">
                   <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
                     Safety controls

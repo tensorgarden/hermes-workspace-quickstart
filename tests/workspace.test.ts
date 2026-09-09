@@ -5,6 +5,7 @@ import {
   demoWorkspaces,
   demoProfiles,
   demoMCPServers,
+  isWorkspacePolicyReady,
 } from "../src/lib/demo-data";
 import type { AuditSignal } from "../src/lib/types";
 
@@ -347,6 +348,28 @@ describe("Workspace Configs", () => {
 
       expect(approvalNarrative).toMatch(/lead|owner|steward/i);
       expect(approvalNarrative).toMatch(/new|external|export|cloud|vendor|database|webhook/i);
+    }
+  });
+
+  it("surfaces permission baseline drift before a workspace is treated as ready", () => {
+    const reviewRequired = demoWorkspaces.filter(
+      (workspace) => workspace.policyReview.status === "review-required"
+    );
+
+    expect(reviewRequired.length).toBeGreaterThan(0);
+    expect(
+      demoWorkspaces.some((workspace) => isWorkspacePolicyReady(workspace))
+    ).toBe(true);
+
+    for (const ws of demoWorkspaces) {
+      expect(ws.policyReview.baselineVersion).toMatch(/^policy-\d{4}\.\d+\.\d+$/);
+      expect(Number.isNaN(Date.parse(ws.policyReview.lastReviewedAt))).toBe(false);
+      expect(ws.policyReview.reviewOwner).toMatch(/\S/);
+    }
+
+    for (const ws of reviewRequired) {
+      expect(isWorkspacePolicyReady(ws)).toBe(false);
+      expect(ws.policyReview.driftReason).toMatch(/connector|permission|scope|drift/i);
     }
   });
 

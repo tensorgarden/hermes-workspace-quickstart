@@ -5,6 +5,7 @@ import type {
   ProviderConfig,
   MCPServerConfig,
   AuditTrailVerification,
+  WorkspacePolicyReview,
 } from "./types";
 
 export const demoProviders: ProviderConfig[] = [
@@ -454,6 +455,32 @@ const workspaceEgressPolicies = {
   },
 } satisfies Record<string, WorkspaceConfig["networkEgressPolicy"]>;
 
+const workspacePolicyReviews = {
+  engineering: {
+    status: "in-sync",
+    baselineVersion: "policy-2026.09.1",
+    lastReviewedAt: "2026-09-05T14:00:00Z",
+    reviewOwner: "Platform engineering lead",
+  },
+  productivity: {
+    status: "review-required",
+    baselineVersion: "policy-2026.08.3",
+    lastReviewedAt: "2026-08-22T16:30:00Z",
+    reviewOwner: "Product operations owner",
+    driftReason: "Slack connector scope changed after the last baseline review.",
+  },
+  dataPipeline: {
+    status: "in-sync",
+    baselineVersion: "policy-2026.09.1",
+    lastReviewedAt: "2026-09-04T09:15:00Z",
+    reviewOwner: "Data platform steward",
+  },
+} satisfies Record<string, WorkspacePolicyReview>;
+
+export function isWorkspacePolicyReady(workspace: WorkspaceConfig): boolean {
+  return workspace.policyReview.status === "in-sync";
+}
+
 export const demoWorkspaces: WorkspaceConfig[] = [
   {
     name: "Engineering Assistant",
@@ -466,6 +493,7 @@ export const demoWorkspaces: WorkspaceConfig[] = [
     plugins: ["git", "github"],
     toolAllowlist: ["terminal", "read_file", "search_files", "patch", "write_file"],
     networkEgressPolicy: workspaceEgressPolicies.engineering,
+    policyReview: workspacePolicyReviews.engineering,
     safetyControls: workspaceSafetyBaseline,
   },
   {
@@ -479,6 +507,7 @@ export const demoWorkspaces: WorkspaceConfig[] = [
     plugins: ["slack", "notion"],
     toolAllowlist: ["terminal", "search_files"],
     networkEgressPolicy: workspaceEgressPolicies.productivity,
+    policyReview: workspacePolicyReviews.productivity,
     safetyControls: workspaceSafetyBaseline,
   },
   {
@@ -492,6 +521,7 @@ export const demoWorkspaces: WorkspaceConfig[] = [
     plugins: ["postgres", "duckdb"],
     toolAllowlist: ["terminal", "read_file", "write_file"],
     networkEgressPolicy: workspaceEgressPolicies.dataPipeline,
+    policyReview: workspacePolicyReviews.dataPipeline,
     safetyControls: workspaceSafetyBaseline,
   },
 ];
