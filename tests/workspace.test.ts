@@ -745,4 +745,21 @@ describe("MCP Server Configs", () => {
       }
     }
   });
+
+  it("rejects MCP bindings and targets that expose metadata or public listeners", () => {
+    for (const mcp of demoMCPServers) {
+      const runtimeValues = [
+        ...(mcp.args ?? []),
+        ...Object.values(mcp.environment ?? {}),
+      ].join(" ");
+
+      expect(runtimeValues).not.toMatch(/169\.254\.169\.254|0\.0\.0\.0/i);
+
+      const host = mcp.environment?.MCP_BROWSER_HOST ?? mcp.environment?.MCP_SLACK_HOST;
+      if (host) expect(host).toBe("localhost");
+      if (mcp.securityBoundary === "public") {
+        expect(mcp.runtimeRequirements?.join(" ")).toMatch(/auth|token|credential/i);
+      }
+    }
+  });
 });
