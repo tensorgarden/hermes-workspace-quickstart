@@ -16,7 +16,8 @@ export type AuditSignal =
   | "mcp-server-exposure"
   | "memory-write"
   | "audit-log-integrity"
-  | "execution-budget";
+  | "execution-budget"
+  | "sandbox-isolation";
 
 export interface AuditTrailVerificationEntry {
   id: string;

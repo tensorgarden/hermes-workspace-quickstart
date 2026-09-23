@@ -535,6 +535,24 @@ describe("Workspace Configs", () => {
       expect(narrative).toMatch(/scope|drift/i);
     }
   });
+
+  it("runs each agent in an OS-level sandbox with reduced capabilities", () => {
+    for (const ws of demoWorkspaces) {
+      const sandboxControl = ws.safetyControls.find((control) =>
+        control.auditSignals.includes("sandbox-isolation")
+      );
+      const narrative = sandboxControl
+        ? [sandboxControl.title, sandboxControl.description, sandboxControl.evidence].join(" ")
+        : "";
+
+      expect(sandboxControl).toBeDefined();
+      expect(narrative).toMatch(/container|micro.?vm|sandbox/i);
+      expect(narrative).toMatch(/read.?only|filesystem|mount/i);
+      expect(narrative).toMatch(/capabilit|privilege|root|sudo/i);
+      expect(narrative).toMatch(/network namespace|namespace/i);
+      expect(narrative).toMatch(/blast radius|contain/i);
+    }
+  });
 });
 
 describe("Workspace Tool Allowlists", () => {

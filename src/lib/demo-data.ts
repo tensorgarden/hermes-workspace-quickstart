@@ -269,6 +269,19 @@ const workspaceSafetyBaseline = [
     ],
   },
   {
+    title: "OS-level sandbox and capability limits",
+    description:
+      "Run each agent inside a container or microVM with a read-only root filesystem, a dedicated writable workspace mount, a constrained network namespace, and dropped OS capabilities such as raw sockets, ptrace, setuid, and mount; the agent never inherits ambient sudo or root privileges.",
+    evidence:
+      "Follows 2026 agent-sandboxing guidance from NVIDIA and OWASP: the sandbox contains blast radius so a prompt-injected or buggy tool call cannot reach host credentials, sibling workspaces, or the wider network even when an application-level write check is bypassed.",
+    auditSignals: [
+      "agent-tool-call",
+      "untrusted-source",
+      "sandbox-isolation",
+      "team-project-attribution",
+    ],
+  },
+  {
     title: "Delegated execution boundary",
     description:
       "Give each delegated sub-agent only the minimum tools, data, and destinations required for its task; its authority cannot exceed the parent run or widen through a delegation chain.",
